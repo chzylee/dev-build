@@ -1,0 +1,14 @@
+{
+  "name": "dev-build",
+  "owner": {
+    "name": "Noah Lee"
+  },
+  "description": "The dev-build pattern: a dev-vs-prod lifecycle for Claude Code skill repos — dev builds that never shadow stable, staleness warnings, per-skill promotion.",
+  "plugins": [
+    {
+      "name": "dev-build",
+      "source": "./",
+      "description": "The dev-build skill: /dev-build deploy · status · promote, config-driven per repo via .dev-build.conf."
+    }
+  ]
+}
