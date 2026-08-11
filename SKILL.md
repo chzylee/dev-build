@@ -1,6 +1,6 @@
 ---
 name: dev-build
-description: 'Dev-vs-prod lifecycle tooling for any skill repo rigged with the dev-build pattern (a .dev-build.conf at its root): manage dev builds — the *-dev skills deployed from the repo''s dev branch — and promote finished skills to the stable branch. Three operations: "/dev-build deploy <skill>" (generate/refresh a dev build into ~/.claude/skills/<skill>-dev), "/dev-build status" (report deployed builds, staleness, orphans, and what is ahead of stable), "/dev-build promote <skill>" (per-skill promotion: folder + the repo''s release steps, then tear down the dev build). Triggers on "dev-build", "deploy a dev build of X", "dev build status", "promote X to main/stable", or /dev-build. Only meaningful inside a rigged repo; refuses plainly elsewhere.'
+description: 'Dev-vs-prod lifecycle tooling for Claude Code skill repos: set a repo up for the dev-build pattern, then manage dev builds — the *-dev skills deployed from the repo''s dev branch — and promote finished skills to the stable branch. Four operations: "/dev-build rig" (set up the current repo: config, freshness hook, dev branch), "/dev-build deploy <skill>" (generate/refresh a dev build into ~/.claude/skills/<skill>-dev), "/dev-build status" (deployed builds, staleness, orphans, ahead-of-stable), "/dev-build promote <skill>" (per-skill promotion: folder + the repo''s release steps, then tear down the dev build). Triggers on "dev-build", "rig this repo for dev builds", "set up dev-build here", "deploy a dev build of X", "dev build status", "promote X to main/stable", or /dev-build. deploy/status/promote require a rigged repo (.dev-build.conf present); refuse plainly elsewhere and offer rig.'
 ---
 
 # dev-build — deploy · status · promote
@@ -29,9 +29,31 @@ repo's root — a plain sh `KEY="value"` file:
 - `release_steps` — prose list of what promotion must update in this repo beyond moving
   the folder (manifests, catalog rows, bundles). Default: nothing beyond the commit.
 
-No `.dev-build.conf` and no `dev` branch → this repo isn't rigged; say so and stop.
-All paths below mean `<skills_root>/<skill>`; all branch names mean the configured ones.
-Never force-push. Never touch any repo other than the current project.
+No `.dev-build.conf` → this repo isn't rigged; for deploy/status/promote say so, stop,
+and offer `/dev-build rig`. All paths below mean `<skills_root>/<skill>`; all branch
+names mean the configured ones. Never force-push. Never touch any repo other than the
+current project.
+
+## `/dev-build rig`
+
+Set up the current repo for the pattern. The template files ship with this skill —
+resolve them from this skill's own base directory (`rig/` sits beside this SKILL.md).
+
+1. Already rigged (`.dev-build.conf` exists)? Say so and stop — offer to show status.
+2. Confirm it's a git repo with a remote and identify where skills live (folders with
+   `SKILL.md` at the root, or under `skills/`). Ask only if genuinely ambiguous.
+3. Write `.dev-build.conf` at the repo root from `rig/dev-build.conf.template`, filling
+   `skills_root`, the current default branch as `stable_branch`, `dev_branch` (default
+   `dev`), and asking the maintainer what `release_steps` their repo needs (offer what
+   you can see: plugin manifest? README catalog table? bundles dir?).
+4. Copy `rig/dev-build-check.sh` to `scripts/dev-build-check.sh` in the repo.
+5. Merge `rig/settings.snippet.json` into the repo's `.claude/settings.json` — create
+   the file if absent; if it exists, add only the SessionStart entry, never removing
+   anything.
+6. Create the dev branch if it doesn't exist (`git branch <dev_branch>`); push it only
+   with the maintainer's OK.
+7. Report what was written, and say plainly: cloners of this repo will get one approval
+   prompt for the hook, and the maintainer should commit the rig files.
 
 ## `/dev-build deploy <skill>`
 

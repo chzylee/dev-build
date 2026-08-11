@@ -1,32 +1,40 @@
 # dev-build
 
-**A dev-vs-prod lifecycle for Claude Code skill repos.** Work-in-progress skills deploy
-as separate `<skill>-dev` skills that can never shadow your stable versions; a
-session-start check warns when a deployed dev build goes stale; promotion to stable is
-one per-skill move with automatic teardown.
+**Edit your Claude Code skills without breaking the versions you rely on.**
 
-Born in [chzylee/skill-library](https://github.com/chzylee/skill-library), proven on a
-second differently-shaped repo ([ship-pipeline](https://github.com/chzylee/ship-pipeline)),
-then extracted here. As far as public search could find (Aug 2026), nothing else ships
-this combination — parallel-named dev copies, branch-per-environment promotion, and
-`--plugin-dir` loops all exist as *manual* practices; the automation didn't.
+If you build your own skills, you've hit this: the moment you start improving a skill,
+the broken half-edited version *is* the one your sessions load. So you make a copy to
+work on — and now two copies drift apart until you can't tell which one is real.
+
+dev-build fixes both problems. Your work-in-progress version installs as a **separate
+skill** with `-dev` on its name — `/notion-digest` keeps working untouched while
+`/notion-digest-dev` is your test bench — and a session-start check warns you the moment
+a deployed dev version falls behind your actual source. When the skill is ready, one
+command promotes it to stable and cleans the dev version up.
 
 ## The model
 
-| Piece | Role |
-|---|---|
-| stable branch + your install path (plugin, symlinks…) | **production** — what every session runs |
-| `dev` branch | the only editable home for work in progress |
-| `<skill>-dev` in `~/.claude/skills/` | a **dev build**: generated artifact, stamped with its source commit, explicit-invocation-only (`disable-model-invocation: true`) — never hand-edited |
-| session-start hook (repo-scoped) | warns when a deployed build is stale or orphaned |
-| `/dev-build promote` | per-skill move to stable + your repo's release steps + build teardown |
+Your skill repo works like a tiny two-environment deployment:
 
-Dev builds are **ephemeral**, like preview environments: deployed while you're actively
-testing a skill, torn down at promotion, respun when work resumes. No name overlap with
-stable means broken dev work can never leak into real sessions — and for a brand-new
-skill, the `-dev` build is simply its pre-release form.
+- **Stable branch (`main`) = production.** Whatever install path you use — plugin,
+  symlinks, copies — serves this branch. Every session runs it.
+- **`dev` branch = the only place you edit.** Work in progress lives here.
+- **A dev build** is a generated copy of a dev-branch skill, installed as
+  `<skill>-dev`. It's stamped with the commit it came from, it only answers when you
+  explicitly call it (it can never hijack requests meant for the stable version), and
+  you never edit it directly — you edit the branch and regenerate.
+- **Dev builds are temporary**, like preview environments: deployed while you're
+  testing, removed at promotion, recreated whenever work resumes.
+- **Promotion** merges one skill's folder to stable, runs whatever release steps your
+  repo needs (manifest entry, catalog row, bundle), and removes the dev build.
 
-## Install the skill (once, globally)
+Because the dev version is a *differently-named skill*, nothing about your normal
+sessions changes while you develop — a broken experiment on the dev branch cannot leak
+into real work.
+
+## Install
+
+Two commands inside Claude Code:
 
 ```text
 /plugin marketplace add chzylee/dev-build
@@ -36,40 +44,49 @@ skill, the `-dev` build is simply its pre-release form.
 /plugin install dev-build@dev-build
 ```
 
-One installed skill serves every rigged repo — it reads each repo's own config.
+That installs the `/dev-build` skill once, globally. It works against whichever repo
+your session is in.
 
-## Rig a repo (per repo, three small files + a branch)
+## Set up a repo
 
-1. Copy [`rig/dev-build.conf.template`](rig/dev-build.conf.template) to your repo root
-   as `.dev-build.conf` and set: `skills_root` (`"."` or `"skills"`), `stable_branch`,
-   `dev_branch`, and `release_steps` (what promotion updates in *your* repo — manifest
-   entries, catalog rows, bundles; empty is fine).
-2. Copy [`rig/dev-build-check.sh`](rig/dev-build-check.sh) to `scripts/` in your repo.
-3. Merge [`rig/settings.snippet.json`](rig/settings.snippet.json) into your repo's
-   `.claude/settings.json` (create it if absent). Cloners get one approval prompt for
-   the hook — it's a short, read-only, advisory script; declining costs only the
-   warnings.
-4. Create the dev branch: `git checkout -b dev && git push -u origin dev`.
-
-Then, inside that repo:
+Open a session in your skill repo and say:
 
 ```text
-/dev-build deploy <skill>     # test it as /<skill>-dev, side by side with stable
-/dev-build status             # deployed · stale · orphaned · ahead-of-stable
-/dev-build promote <skill>    # to stable + release steps + teardown
+/dev-build rig
 ```
 
-## Rules the tooling enforces (and the one it can't)
+It writes a small config file (where your skills live, your branch names, what a
+release needs to update in your repo), adds the session-start freshness check, and
+creates the dev branch. Three small files, all committed to your repo so clones and
+teammates get the same setup. (Prefer doing it by hand? The same files live in
+[`rig/`](rig/) with a template to copy.)
 
-- In git, a skill has **one name** — the `-dev` suffix and stamps exist only in the
-  generated build, so promotion is a plain content move, never a rename.
-- Dev builds never auto-trigger — explicit `/<skill>-dev` calls only.
-- Deployment is deliberate, per skill; ambient context stays near zero.
-- Windows: builds are real directory copies, not junctions/symlinks (Claude Code has
-  open bugs around junctioned skills).
-- The one rule only you can keep: **edit the dev branch, never the deployed build.**
-  The staleness warning exists to make breaking this rule visible, not survivable.
+## Use it
 
-## License
+```text
+/dev-build deploy notion-digest    # work-in-progress version becomes /notion-digest-dev
+/dev-build status                  # what's deployed, what's stale, what's ahead of stable
+/dev-build promote notion-digest   # dev branch → stable, release steps, dev build removed
+```
 
-MIT — see [LICENSE](LICENSE). © 2026 chzylee.
+The loop: edit the skill on the dev branch → `deploy` → try `/notion-digest-dev` next
+to the stable one → iterate → `promote` when it's ready. If you forget to redeploy
+after editing, the session-start check tells you the dev build is stale.
+
+## The rules that make it work
+
+- **A skill has one editable home: the dev branch.** The dev build is a generated
+  artifact — never edit it directly. The staleness warning exists to make slips
+  visible.
+- **Dev builds never auto-trigger.** They answer explicit `/<skill>-dev` calls only,
+  so they can't win routing over stable.
+- **Deploy deliberately, per skill.** Only what you're actively testing gets a dev
+  build; everything else adds zero noise to your sessions.
+- On Windows, dev builds are real directory copies (Claude Code currently has open
+  bugs around symlinked/junctioned skills).
+
+## Provenance
+
+Extracted from my own [skill-library](https://github.com/chzylee/skill-library) after
+the pattern proved itself across two differently-shaped repos. MIT licensed — fork it,
+rig your own repos, make it yours.
