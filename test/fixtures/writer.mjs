@@ -3,7 +3,7 @@
 // append-only JSONL writes (the study-read slice-3 shape P6 demands be provable).
 // ~35 lines of consumer code is the point: this is what a rigged skill writes.
 import { appendFileSync } from 'node:fs';
-import { serveUI } from '../../rig/local-ui.mjs';
+import { serveUI } from '../../skill-dev-rig/local-ui.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };

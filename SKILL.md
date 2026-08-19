@@ -1,6 +1,6 @@
 ---
 name: dev-build
-description: 'Dev-vs-prod lifecycle tooling for Claude Code skill repos: set a repo up for the dev-build pattern, then manage dev builds — the *-dev skills deployed from the repo''s dev branch — and promote finished skills to the stable branch. Four operations: "/dev-build rig" (set up the current repo: config, freshness hook, dev branch), "/dev-build deploy <skill>" (generate/refresh a dev build into ~/.claude/skills/<skill>-dev), "/dev-build status" (deployed builds, staleness, orphans, ahead-of-stable), "/dev-build promote <skill>" (per-skill promotion: folder + the repo''s release steps, then tear down the dev build). Triggers on "dev-build", "rig this repo for dev builds", "set up dev-build here", "deploy a dev build of X", "dev build status", "promote X to main/stable", or /dev-build. deploy/status/promote require a rigged repo (.dev-build.conf present); refuse plainly elsewhere and offer rig.'
+description: 'Dev-vs-prod lifecycle tooling for Claude Code skill repos: manage dev builds — the *-dev skills deployed from the repo''s dev branch — and promote finished skills to the stable branch. Three operations: "/dev-build deploy <skill>" (generate/refresh a dev build into ~/.claude/skills/<skill>-dev), "/dev-build status" (deployed builds, staleness, orphans, ahead-of-stable), "/dev-build promote <skill>" (per-skill promotion: folder + the repo''s release steps, then tear down the dev build). Triggers on "dev-build", "deploy a dev build of X", "dev build status", "promote X to main/stable", or /dev-build. All three require a rigged repo (.dev-build.conf present); refuse plainly elsewhere and offer /skill-dev-rig, which does the rigging.'
 ---
 
 # dev-build — deploy · status · promote
@@ -30,30 +30,22 @@ repo's root — a plain sh `KEY="value"` file:
   the folder (manifests, catalog rows, bundles). Default: nothing beyond the commit.
 
 No `.dev-build.conf` → this repo isn't rigged; for deploy/status/promote say so, stop,
-and offer `/dev-build rig`. All paths below mean `<skills_root>/<skill>`; all branch
+and offer `/skill-dev-rig`, which does the rigging. All paths below mean `<skills_root>/<skill>`; all branch
 names mean the configured ones. Never force-push. Never touch any repo other than the
 current project.
 
-## `/dev-build rig`
+## Rigging a repo — that's `/skill-dev-rig`
 
-Set up the current repo for the pattern. The template files ship with this skill —
-resolve them from this skill's own base directory (`rig/` sits beside this SKILL.md).
+Setting a repo up for this pattern is **not** this skill's job. `/skill-dev-rig`
+does it, as one of the three parts it can rig, using the templates that ship
+beside it (`dev-build.conf.template`, `dev-build-check.sh`,
+`settings.snippet.json`).
 
-1. Already rigged (`.dev-build.conf` exists)? Say so and stop — offer to show status.
-2. Confirm it's a git repo with a remote and identify where skills live (folders with
-   `SKILL.md` at the root, or under `skills/`). Ask only if genuinely ambiguous.
-3. Write `.dev-build.conf` at the repo root from `rig/dev-build.conf.template`, filling
-   `skills_root`, the current default branch as `stable_branch`, `dev_branch` (default
-   `dev`), and asking the maintainer what `release_steps` their repo needs (offer what
-   you can see: plugin manifest? README catalog table? bundles dir?).
-4. Copy `rig/dev-build-check.sh` to `scripts/dev-build-check.sh` in the repo.
-5. Merge `rig/settings.snippet.json` into the repo's `.claude/settings.json` — create
-   the file if absent; if it exists, add only the SessionStart entry, never removing
-   anything.
-6. Create the dev branch if it doesn't exist (`git branch <dev_branch>`); push it only
-   with the maintainer's OK.
-7. Report what was written, and say plainly: cloners of this repo will get one approval
-   prompt for the hook, and the maintainer should commit the rig files.
+> **Removed verb.** This skill used to carry `/dev-build rig`. It is gone: two
+> things called "rig" at different scopes — a repo versus a skill — was a naming
+> collision, and the skill-level one subsumes the repo-level one. If you have the
+> old command in muscle memory, use `/skill-dev-rig` and answer yes to the
+> dev/prod part.
 
 ## `/dev-build deploy <skill>`
 
@@ -115,13 +107,12 @@ other unfinished dev skills to main.
 ## Notes
 
 - The SessionStart hook (`dev-build-check.sh`, wired in each rigged repo's
-  `.claude/settings.json` — templates live in this repo's `rig/`) is the
+  `.claude/settings.json` — templates live in this repo's `skill-dev-rig/`) is the
   automatic-awareness half: it prints stale/orphan warnings at session start, only
   inside that repo. This skill is the acting half.
 - Deployment is **deliberate, per skill** — never auto-deploy everything that's ahead
   of stable; ambient context stays near zero.
-- Rigging a new repo = copy the three dev-prod files from `rig/`
-  (`dev-build.conf.template`, `dev-build-check.sh`, `settings.snippet.json`),
-  fill `.dev-build.conf`, create the dev branch. See this repo's README. The
-  other files in `rig/` (`local-ui.mjs`, `config-form.mjs`, their docs) belong
-  to the `/rig` skill and are vendored per skill, not copied per repo.
+- Rigging a repo is `/skill-dev-rig`, not this skill. Its folder holds both the
+  three per-repo dev-prod files (`dev-build.conf.template`, `dev-build-check.sh`,
+  `settings.snippet.json`) and the per-skill engines (`local-ui.mjs`,
+  `config-form.mjs`) — repo files are copied once, engines are vendored per skill.

@@ -1,6 +1,6 @@
 ---
 name: configure
-description: REFERENCE TEMPLATE — copy into your skill's repo and adapt (the /rig verb does this for you). Launches the config-form engine to configure a skill through a web form, then runs the setup tasks the user asked for. Trigger on "configure <skill>", "set up <skill>", "change <skill> settings".
+description: REFERENCE TEMPLATE — copy into your skill's repo and adapt (the /skill-dev-rig verb does this for you). Launches the config-form engine to configure a skill through a web form, then runs the setup tasks the user asked for. Trigger on "configure <skill>", "set up <skill>", "change <skill> settings".
 ---
 
 # configure (reference template)
@@ -17,7 +17,7 @@ form hands back.
 ## Inputs
 - The **schema** for your skill (e.g. `<skill>/<skill>.schema.json`).
 - The **engine** pair (vendored `config-form.mjs` + `local-ui.mjs`, or the
-  installed plugin's `rig/` copies).
+  installed plugin's `skill-dev-rig/` copies).
 - The **config file** your skill reads (the schema's `configPath`).
 
 ## Steps

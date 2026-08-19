@@ -2,7 +2,7 @@
 // These import the engine as a library — no processes spawned.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeEnders, injectPing, LOCAL_UI_VERSION } from '../rig/local-ui.mjs';
+import { normalizeEnders, injectPing, LOCAL_UI_VERSION } from '../skill-dev-rig/local-ui.mjs';
 
 test('clock defaults to 540 when absent — the blocking-Bash ceiling holds unread', () => {
   assert.equal(normalizeEnders({}).clock, 540);
@@ -41,6 +41,6 @@ test('html with no </body> still gets the ping (appended)', () => {
   assert.match(out, /\/api\/ping/);
 });
 
-test('version stamp exists for later /rig status tooling (P5)', () => {
+test('version stamp exists for later /skill-dev-rig status tooling (P5)', () => {
   assert.match(LOCAL_UI_VERSION, /^\d+\.\d+\.\d+$/);
 });

@@ -70,7 +70,7 @@ enders: {
 }
 ```
 
-The familiar shapes are presets `/rig` writes, not engine concepts:
+The familiar shapes are presets `/skill-dev-rig` writes, not engine concepts:
 
 ```js
 const watch   = { done: true,  close: true,  clock: 540 };  // memory-manager shape
@@ -167,7 +167,7 @@ machine; the URL construction argument is the guarantee.
 ## Versioning
 
 The engine file carries a version stamp in its header and exports
-`LOCAL_UI_VERSION`. `/rig` vendors the file with the stamp intact so later
+`LOCAL_UI_VERSION`. `/skill-dev-rig` vendors the file with the stamp intact so later
 `rig status` / `rig upgrade` tooling can detect drift. No tooling exists yet;
 the stamp is the hook for it.
 

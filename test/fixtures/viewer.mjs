@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // viewer fixture — the life-ledger-view-shaped consumer: read-only, close-only.
 // No routes, no writes; the lifetime is "the tab is open".
-import { serveUI } from '../../rig/local-ui.mjs';
+import { serveUI } from '../../skill-dev-rig/local-ui.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };

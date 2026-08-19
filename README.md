@@ -52,14 +52,14 @@ your session is in.
 Open a session in your skill repo and say:
 
 ```text
-/dev-build rig
+/skill-dev-rig
 ```
 
 It writes a small config file (where your skills live, your branch names, what a
 release needs to update in your repo), adds the session-start freshness check, and
 creates the dev branch. Three small files, all committed to your repo so clones and
 teammates get the same setup. (Prefer doing it by hand? The same files live in
-[`rig/`](rig/) with a template to copy.)
+[`skill-dev-rig/`](skill-dev-rig/) with a template to copy.)
 
 ## Use it
 

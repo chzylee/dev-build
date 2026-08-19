@@ -2,7 +2,7 @@
 // oneshot fixture — the config-form-shaped consumer: save once, end from inside
 // the save handler via ctx.end('done'), never wait for a second request.
 import { writeFileSync } from 'node:fs';
-import { serveUI } from '../../rig/local-ui.mjs';
+import { serveUI } from '../../skill-dev-rig/local-ui.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };

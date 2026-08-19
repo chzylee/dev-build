@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // local-ui — the supervised-subprocess engine for skill UIs.
-// version: 0.1.0  (vendor stamp — /rig writes this file into consuming skills;
+// version: 0.1.0  (vendor stamp — /skill-dev-rig writes this file into consuming skills;
 //                  later `rig status` / `rig upgrade` tooling keys off this header)
 //
 // A consuming skill calls serveUI() with its page and routes; the engine owns
@@ -38,7 +38,7 @@ const iso = () => new Date().toISOString();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The lifetime is NOT a mode enum. It is a set of independent end-conditions.
-// `watch` / `oneshot` / `viewer` are presets /rig writes, not engine concepts.
+// `watch` / `oneshot` / `viewer` are presets /skill-dev-rig writes, not engine concepts.
 // clock: absent/invalid -> 540 (the blocking-Bash ceiling holds for a consumer
 // that reads no docs); explicit 0 -> disabled (a deliberate opt-out for
 // backgrounded long sessions).

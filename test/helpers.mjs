@@ -9,8 +9,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url));
-export const ENGINE = fileURLToPath(new URL('../rig/local-ui.mjs', import.meta.url));
-export const CONFIG_FORM = fileURLToPath(new URL('../rig/config-form.mjs', import.meta.url));
+export const ENGINE = fileURLToPath(new URL('../skill-dev-rig/local-ui.mjs', import.meta.url));
+export const CONFIG_FORM = fileURLToPath(new URL('../skill-dev-rig/config-form.mjs', import.meta.url));
 
 export function makeTmp(prefix = 'local-ui-test-') {
   return mkdtempSync(join(process.env.LOCAL_UI_TEST_TMP || tmpdir(), prefix));

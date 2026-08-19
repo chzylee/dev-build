@@ -1,12 +1,11 @@
 {
   "name": "dev-build",
-  "description": "Dev-vs-prod lifecycle for Claude Code skills: work-in-progress skills deploy as separate, explicit-only <skill>-dev builds that never shadow stable versions; per-skill promotion; session-start staleness warnings. Install the skill here, rig each repo with the rig/ files.",
+  "description": "Dev-vs-prod lifecycle for Claude Code skills: work-in-progress skills deploy as separate, explicit-only <skill>-dev builds that never shadow stable versions; per-skill promotion; session-start staleness warnings. Ships /dev-build (deploy, status, promote) and /skill-dev-rig (set a skill up with a local UI, a config form, and dev/prod separation).",
   "author": {
     "name": "Noah Lee"
   },
   "skills": [
     "./",
-    "./rig",
-    "./configure"
+    "./skill-dev-rig"
   ]
 }

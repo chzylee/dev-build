@@ -9,8 +9,8 @@ import {
   CONFIG_FORM, makeTmp, cleanup, start, api, raw, readRecord, countOccurrences,
 } from './helpers.mjs';
 
-const SCHEMA = fileURLToPath(new URL('../rig/examples/recording-standard.schema.json', import.meta.url));
-const STATUS = fileURLToPath(new URL('../rig/examples/task-status.example.json', import.meta.url));
+const SCHEMA = fileURLToPath(new URL('../skill-dev-rig/examples/recording-standard.schema.json', import.meta.url));
+const STATUS = fileURLToPath(new URL('../skill-dev-rig/examples/task-status.example.json', import.meta.url));
 
 function launch(tmp, extra = []) {
   const out = join(tmp, 'config.json');
