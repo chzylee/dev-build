@@ -120,5 +120,8 @@ other unfinished dev skills to main.
   inside that repo. This skill is the acting half.
 - Deployment is **deliberate, per skill** — never auto-deploy everything that's ahead
   of stable; ambient context stays near zero.
-- Rigging a new repo = copy the `rig/` files in, fill `.dev-build.conf`, create the
-  dev branch. See this repo's README.
+- Rigging a new repo = copy the three dev-prod files from `rig/`
+  (`dev-build.conf.template`, `dev-build-check.sh`, `settings.snippet.json`),
+  fill `.dev-build.conf`, create the dev branch. See this repo's README. The
+  other files in `rig/` (`local-ui.mjs`, `config-form.mjs`, their docs) belong
+  to the `/rig` skill and are vendored per skill, not copied per repo.
